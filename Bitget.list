@@ -1,0 +1,7 @@
+# NAME: Bitget
+# DESCRIPTION: Bitget 交易所 App 分流规则集（接口 + 行情长连接）
+# SOURCE: 2026-12-02 据用户 Surge 实时请求核对：appapi.bitget.com（接口）、
+#         stream.bitget.com / stream-cf.bitgetapp.com / stream.krbitget.com（行情 WebSocket 长连接）
+DOMAIN-SUFFIX,bitget.com
+DOMAIN-SUFFIX,bitgetapp.com
+DOMAIN-SUFFIX,krbitget.com
