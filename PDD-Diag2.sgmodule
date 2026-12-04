@@ -1,0 +1,11 @@
+#!name=拼多多诊断2（临时）
+#!desc=临时诊断第二轮：深挖首页 cells/hub/v3 的结构、全图搜导航标签数组藏在哪。只观察不改数据。查完请删除本模块。装前请停用 v3 与诊断1。
+#!category=工具
+#!tag=诊断,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Script]
+拼多多诊断2 = type=http-response,pattern=^https?://[^/]+/api/[a-z0-9_/]*?(?:hub|personal_center|homepage)[a-z0-9_/]*(?:[/?]|$),requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-diag2.js
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com
