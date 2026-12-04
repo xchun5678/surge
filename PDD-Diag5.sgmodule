@@ -1,0 +1,15 @@
+#!name=拼多多诊断5（临时）
+#!desc=临时诊断第五轮：在诊断4基础上加回拼多多/羊客多 QUIC 拦截，强制流量回落 HTTPS 让脚本能看见。只观察不改数据。查完请删除本模块。装前请停用诊断4。
+#!category=工具
+#!tag=诊断,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+AND,((PROTOCOL,QUIC), (DOMAIN-SUFFIX,pinduoduo.com)),REJECT
+AND,((PROTOCOL,QUIC), (DOMAIN-SUFFIX,yangkeduo.com)),REJECT
+
+[Script]
+拼多多诊断5 = type=http-response,pattern=^https?://[^/]+/api/(?:alexa/homepage/hub|(?:[a-z0-9_]+/){1,3}personal_center)(?:[/?]|$),requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-diag5.js
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com
