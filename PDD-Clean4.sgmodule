@@ -1,0 +1,19 @@
+#!name=拼多多去广告（自制版）
+#!desc=自制版 v4：六轮诊断定案——偶发失灵真因是拼多多部分会话走 QUIC 且直连裸 IP，域名级拦截够不着、脚本看不到响应。v4 改全局拦 QUIC 逼流量回落 HTTPS（所有 App 通用，自动回落 TCP；介意可停用本模块即恢复），个人中心补新接口 personal_center（后缀匹配不绑代号），脚本体积上限提到 4MB。清洗逻辑沿用 v3：只删广告字段、不喂空响应、不拦遥测。装前请删除全部诊断模块，勿与 v3 双开。
+#!category=去广告
+#!tag=去广告,拼多多,pdd
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+DOMAIN,promotion-2.pddpic.com,REJECT
+PROTOCOL,QUIC,REJECT
+
+[Map Local]
+^https?://[^/]+/api/cappuccino/splash(?:[/?]|$) data-type=base64 data="e30=" status-code=200 header="Content-Type:application/json"
+^https?://m\.pinduoduo\.net(?::[0-9]+)?/vlayer_tab_popup\.html(?:\?|$) data-type=base64 data="PCFET0NUWVBFIGh0bWw+PGh0bWw+PGJvZHk+PC9ib2R5PjwvaHRtbD4=" status-code=200 header="Content-Type:text/html; charset=utf-8"
+
+[Script]
+拼多多净化 = type=http-response,pattern=^https?://[^/]+/(?:api/(?:alexa/homepage/hub|philo/personal/hub|oak/integration/render|aristotle/order_list_v4|(?:[a-z0-9_]+/){1,3}personal_center)|order/|search)(?:[/?]|$),requires-body=true,max-size=4194304,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean4.js
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com, m.pinduoduo.net
