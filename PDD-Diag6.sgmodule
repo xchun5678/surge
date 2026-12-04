@@ -1,0 +1,14 @@
+#!name=拼多多诊断6（临时）
+#!desc=临时诊断第六轮（最后一网）：模块层全局拦截 QUIC 逼所有流量回落 TCP，再全 API 撒网搜标签数组与个人中心数据。只观察不改数据；测试期间其他 App 的 QUIC 也会被拦（自动回落 TCP，不影响使用）。测完请立即删除本模块。装前请停用诊断5。
+#!category=工具
+#!tag=诊断,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+PROTOCOL,QUIC,REJECT
+
+[Script]
+拼多多诊断6 = type=http-response,pattern=^https?://[^/]+/api/,requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-diag6.js
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com
