@@ -1,0 +1,11 @@
+#!name=拼多多诊断3（临时）
+#!desc=临时诊断第三轮：全 API 撒网搜导航标签数组藏在哪个接口。只观察不改数据。查完请删除本模块。装前请停用 v3 与诊断2。
+#!category=工具
+#!tag=诊断,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Script]
+拼多多诊断3 = type=http-response,pattern=^https?://[^/]+/api/,requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-diag3.js
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com
