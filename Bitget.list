@@ -17,3 +17,4 @@ DOMAIN-SUFFIX,bitget.tips
 # Bitget 内置第三方 SDK（启动上报/统计，2026-12-03 抓包补入，走机场节点会拖启动）
 DOMAIN-SUFFIX,appsflyersdk.com
 DOMAIN-SUFFIX,noxiaohao.com
+DOMAIN-SUFFIX,app-analytics-services.com
