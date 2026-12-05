@@ -1,7 +1,0 @@
-#!name=Bitget 去统计（启动加速）
-#!desc=拦截 Bitget 启动时要等的两个统计/SDK 域名，与 QX 广告终结者的处理一致；关掉模块即恢复原状。
-#!author=xchun5678
-
-[Rule]
-DOMAIN-SUFFIX,app-analytics-services.com,REJECT
-DOMAIN-SUFFIX,appsflyersdk.com,REJECT
