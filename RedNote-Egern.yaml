@@ -1,0 +1,140 @@
+name: "小红书/RedNote 去水印去广告（Egern 版）"
+description: "Surge 版 RedNote-AllInOne 的 Egern 移植：适配海外版 RedNote（rnote.com）。水印配置接口拦截 + 脚本处理去广告/去水印/评论实况原流。fail-open，异常原样放行。"
+author: "xchun5678"
+homepage: "https://github.com/xchun5678/surge"
+icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/RedPaper.png"
+
+rules:
+  # 屏蔽 QUIC 让红书走可处理的 HTTP
+  - and:
+      match:
+        - protocol:
+            match: "quic"
+        - domain_suffix:
+            match: "rnote.com"
+      policy: REJECT
+  - and:
+      match:
+        - protocol:
+            match: "quic"
+        - domain_suffix:
+            match: "xhscdn.com"
+      policy: REJECT
+  - and:
+      match:
+        - protocol:
+            match: "quic"
+        - domain_suffix:
+            match: "rednotecan.com"
+      policy: REJECT
+  # 红书 CDN 直连
+  - domain_suffix:
+      match: "rednotecan.com"
+      policy: DIRECT
+  - domain_suffix:
+      match: "xhscdn.com"
+      policy: DIRECT
+  - domain_suffix:
+      match: "rnote.com"
+      policy: DIRECT
+
+url_rewrites:
+  # 拦截水印配置接口（Surge 版 Map Local tiny-gif 的等价写法：回 1×1 透明 GIF，
+  # 客户端拿不到水印配置，全图无死角去水印）
+  - match: "^https://ci\\.xiaohongshu\\.com/system_config/watermark"
+    location: "http://reject-img/"
+  - match: "^https://ci\\.rnote\\.com/system_config/watermark"
+    location: "http://reject-img/"
+  - match: "^https://edith\\.(?:xiaohongshu|rnote)\\.com/api/sns/v1/system/config/watermark"
+    location: "http://reject-img/"
+  - match: "^https://www\\.(?:xiaohongshu|rnote)\\.com/api/sns/v1/system_config/watermark"
+    location: "http://reject-img/"
+  # 拦截广告配置接口
+  - match: "^https://ci\\.(?:xiaohongshu|rnote)\\.com/system_config/(?:advertise|splash)"
+    location: "http://reject-img/"
+
+scriptings:
+  - http_response:
+      name: "RedNote-移除图片和实况照片水印"
+      match: "^https://edith\\.rnote\\.com/api/sns/v1/note/(?:imagefeed|live_photo/save)(\\?|$)"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除界面配置"
+      match: "^https://edith\\.rnote\\.com/api/sns/v1/system/service/ui/config\\?"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除开屏广告"
+      match: "^https://edith\\.rnote\\.com/api/sns/v1/system_service/config\\?"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除开屏splash"
+      match: "^https://edith\\.rnote\\.com/api/sns/v2/system_service/splash_config"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除详情页小部件"
+      match: "^https://edith\\.rnote\\.com/api/sns/v2/(?:note/widgets|user/followings/followfeed)"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除信息流广告-v4"
+      match: "^https://edith\\.rnote\\.com/api/sns/v4/followfeed\\?"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除详情页感兴趣的人"
+      match: "^https://edith\\.rnote\\.com/api/sns/v5/recommend/user/follow_recommend\\?"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-评论实况登记与换流"
+      match: "^https://edith\\.rnote\\.com/api/sns/(?:v1/interaction/comment/video/download|v5/note/comment/list)"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除图片视频水印"
+      match: "^https://edith\\.rnote\\.com/api/sns/(?:v2/note/feed|v3/note/videofeed)"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除信息流广告-v6"
+      match: "^https://(edith|rec)\\.rnote\\.com/api/sns/v6/homefeed\\?"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除搜索页广告"
+      match: "^https://(edith|so)\\.rnote\\.com/api/sns/v10/search/notes\\?"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+  - http_response:
+      name: "RedNote-移除视频水印"
+      match: "^https://(edith|rec|www)\\.rnote\\.com/api/sns/(?:v4/note/videofeed|v10/note/video/save)"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/rednote-egern.js"
+      body_required: true
+      max_size: 5242880
+
+mitm:
+  hostnames:
+    - "ci.xiaohongshu.com"
+    - "ci.rnote.com"
+    - "edith.rnote.com"
+    - "rec.rnote.com"
+    - "so.rnote.com"
+    - "www.rnote.com"
+    - "music.rnote.com"
+    - "*.xhscdn.com"
+    - "*.rednotecan.com"
