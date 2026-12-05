@@ -2,5 +2,3 @@
 # DESCRIPTION: dtcpay App 分流规则集（账户/支付接口走直连，避免香港节点绕路）
 # SOURCE: 2026-12-05 自维护（实机抓包核对）
 DOMAIN-SUFFIX,dtcpay.com
-# dtcpay App 内嵌的卡服务（DCS 发卡平台，打开 App 时一同加载）
-DOMAIN-SUFFIX,digitalcardservice.com
