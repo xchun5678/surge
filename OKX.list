@@ -1,0 +1,13 @@
+# NAME: OKX
+# DESCRIPTION: 欧易 OKX 交易所 App 分流规则集（接口 + 行情长连接 + 备用/DNS 域名）
+# SOURCE: 2026-12-07 自维护（blackmatrix7 OKX 表为底，ACL4SSR 等多家公开规则集交叉核对）
+DOMAIN-SUFFIX,okx.com
+DOMAIN-SUFFIX,okex.com
+DOMAIN-SUFFIX,oklink.com
+DOMAIN-SUFFIX,okx-dns.com
+DOMAIN-SUFFIX,okx-dns1.com
+DOMAIN-SUFFIX,okx-dns2.com
+# OKCoin 旧品牌域名（已并入 OKX）
+DOMAIN-SUFFIX,okcoin.com
+# 知识星球（欧易 App 内「星球」入口，2026-12-07 用户要求并入本表）
+DOMAIN-SUFFIX,zsxq.com
