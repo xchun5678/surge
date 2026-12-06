@@ -1,0 +1,20 @@
+#!name=拼多多去广告（自制版）
+#!desc=六版：全局拦 QUIC 逼流量回落 HTTPS；主机认定放宽到官方全部域名（pinduoduo/yangkeduo 的 .com/.net 及子域名，含 m.pinduoduo.net），堵住标签配置换口下发时的漏网；自报去重改签名集合，服务器两套标签配置轮换不再反复弹窗，报告带下发主机名；标签过滤按 link 文件名匹配，名单对不上时按标题特征定点摘视频标签。只删广告字段，异常原样放行。
+#!category=广告
+#!tag=去广告,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+PROTOCOL,QUIC,REJECT
+DOMAIN-SUFFIX,promotion-2.pddpic.com,REJECT
+
+[Script]
+拼多多去广告 = type=http-response,pattern=^https?://[^/]+/api/(?:alexa/homepage/hub|(?:[a-z0-9_]+/){1,3}personal_center|philo/personal/hub|oak/integration/render|aristotle/order_list_v4|order/|search)(?:[/?]|$),requires-body=true,max-size=4194304,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean6.js
+
+[Map Local]
+^https?://[^/]+/api/cappuccino/splash data-type=text data="{}" status-code=200
+^https?://[^/]+/api/engels/integration/render/popup data-type=text data="{}" status-code=200
+^https?://[^/]+/api/aquarius/app/vlayer_tab_popup data-type=text data="{}" status-code=200
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com, m.pinduoduo.net
