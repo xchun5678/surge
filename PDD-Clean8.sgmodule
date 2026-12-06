@@ -1,0 +1,22 @@
+#!name=拼多多去广告（自制版）
+#!desc=八版：脚本匹配放宽到官方主机的全部 /api/ 路径，对任何接口都做标签巡扫——递归查找任意层级的 bottom_tabs/buffer_bottom_tabs 并摘掉视频标签，堵住标签搭其他接口下发的通道；max-size 提到 10MB，防大促期间首页配置膨胀超限被 Surge 跳过脚本。报告签名带下发路径，非 hub 通道会标「⚠非hub通道」。已知接口的定点清洗、全局拦 QUIC、MITM 官方全域名通配均同前版。只删广告字段，异常原样放行。
+#!category=广告
+#!tag=去广告,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+PROTOCOL,QUIC,REJECT
+DOMAIN-SUFFIX,promotion-2.pddpic.com,REJECT
+
+[Script]
+拼多多去广告 = type=http-response,pattern=^https?://[^/]*((pinduoduo|yangkeduo)\.(com|net))/api/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean8.js
+拼多多去广告-IP = type=http-response,pattern=^https?://\d{1,3}(\.\d{1,3}){3}(:\d+)?/api/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean8.js
+拼多多去广告-搜索 = type=http-response,pattern=^https?://[^/]*((pinduoduo|yangkeduo)\.(com|net))/search(?:[/?]|$),requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean8.js
+
+[Map Local]
+^https?://[^/]+/api/cappuccino/splash data-type=text data="{}" status-code=200
+^https?://[^/]+/api/engels/integration/render/popup data-type=text data="{}" status-code=200
+^https?://[^/]+/api/aquarius/app/vlayer_tab_popup data-type=text data="{}" status-code=200
+
+[MITM]
+hostname = %APPEND% *.pinduoduo.com, *.yangkeduo.com, *.pinduoduo.net, *.yangkeduo.net, pinduoduo.com, yangkeduo.com, pinduoduo.net, yangkeduo.net
