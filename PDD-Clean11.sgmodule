@@ -1,0 +1,21 @@
+#!name=拼多多去广告（自制版）
+#!desc=十一版：新增字符串深扫——预取聚合响应常把子配置打包成「字符串里嵌的 JSON」，前版巡扫只进对象/数组、进不了字符串，等于放行。十一版对含标签标志的字符串值解析进去照常清洗、变了才写回，报告标注「字符串内」与路径；另加诊断自报：正文带标签标志但全程没洗动时发一次性诊断通知（host+path+原文片段），定位未知藏身形状。其余同十版：官方域名全路径盯防、认形状巡扫、已知接口定点清洗、全局拦 QUIC、MITM 官方全域名通配、max-size 10MB。只删广告字段，异常原样放行。
+#!category=广告
+#!tag=去广告,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+PROTOCOL,QUIC,REJECT
+DOMAIN-SUFFIX,promotion-2.pddpic.com,REJECT
+
+[Script]
+拼多多去广告 = type=http-response,pattern=^https?://[^/]*((pinduoduo|yangkeduo)\.(com|net))/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean11.js
+拼多多去广告-IP = type=http-response,pattern=^https?://\d{1,3}(\.\d{1,3}){3}(:\d+)?/api/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean11.js
+
+[Map Local]
+^https?://[^/]+/api/cappuccino/splash data-type=text data="{}" status-code=200
+^https?://[^/]+/api/engels/integration/render/popup data-type=text data="{}" status-code=200
+^https?://[^/]+/api/aquarius/app/vlayer_tab_popup data-type=text data="{}" status-code=200
+
+[MITM]
+hostname = %APPEND% *.pinduoduo.com, *.yangkeduo.com, *.pinduoduo.net, *.yangkeduo.net, pinduoduo.com, yangkeduo.com, pinduoduo.net, yangkeduo.net
