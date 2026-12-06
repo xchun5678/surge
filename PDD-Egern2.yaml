@@ -1,0 +1,39 @@
+name: "拼多多去广告（Egern 版 v2）"
+description: "Surge 自制版 v5 的 Egern 移植：全局拦 QUIC 逼流量回落 HTTPS + 脚本清洗（首页标签/个人中心/弹窗/订单/搜索）+ 开屏与弹窗接口回空 {}。只删广告字段、不喂空响应，异常原样放行（fail-open）。处理 hub/个人中心时自报一次原始结构（每种只报一次）。"
+author: "xchun5678"
+homepage: "https://github.com/xchun5678/surge"
+
+rules:
+  # 全局拦 QUIC：拼多多部分会话走 QUIC 直连裸 IP，域名级拦截够不着、
+  # 脚本看不到响应——与 Surge v5 同一做法，逼全流量回落 HTTPS（全局生效）
+  - protocol:
+      match: "quic"
+      policy: REJECT
+  - domain_suffix:
+      match: "promotion-2.pddpic.com"
+      policy: REJECT
+
+url_rewrites:
+  # 开屏/弹窗接口回空 {}（Surge 版 Map Local 的等价写法）
+  - match: "^https?://[^/]+/api/cappuccino/splash"
+    location: "http://reject-dict/"
+  - match: "^https?://[^/]+/api/engels/integration/render/popup"
+    location: "http://reject-dict/"
+  - match: "^https?://[^/]+/api/aquarius/app/vlayer_tab_popup"
+    location: "http://reject-dict/"
+
+scriptings:
+  - http_response:
+      name: "拼多多去广告-Egern版"
+      match: "^https?://[^/]+/api/(?:alexa/homepage/hub|(?:[a-z0-9_]+/){1,3}personal_center|philo/personal/hub|oak/integration/render|aristotle/order_list_v4|order/|search)(?:[/?]|$)"
+      script_url: "https://raw.githubusercontent.com/xchun5678/surge/main/pdd-egern2.js"
+      body_required: true
+      max_size: 4194304
+      timeout: 10
+
+mitm:
+  hostnames:
+    includes:
+      - api.pinduoduo.com
+      - api.yangkeduo.com
+      - m.pinduoduo.net
