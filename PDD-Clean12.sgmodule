@@ -1,0 +1,22 @@
+#!name=拼多多去广告（自制版）
+#!desc=十二版：QUIC 拦截缩小范围——十一版的全局 PROTOCOL,QUIC,REJECT 误伤其他 App（2026-12-07 实证：欧易内嵌知识星球图片走百度 CDN 的 QUIC/HTTP3，被全局拦截后回退失败、图片刷不出来，关模块即恢复）。十二版改为只拦 pinduoduo.com 与 yangkeduo.com 的 QUIC，其他 App 不再受牵连。其余同十一版：字符串深扫、诊断自报、官方域名全路径盯防、认形状巡扫、已知接口定点清洗、MITM 官方全域名通配、max-size 10MB。只删广告字段，异常原样放行。
+#!category=广告
+#!tag=去广告,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,pinduoduo.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,yangkeduo.com)),REJECT
+DOMAIN-SUFFIX,promotion-2.pddpic.com,REJECT
+
+[Script]
+拼多多去广告 = type=http-response,pattern=^https?://[^/]*((pinduoduo|yangkeduo)\.(com|net))/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean11.js
+拼多多去广告-IP = type=http-response,pattern=^https?://\d{1,3}(\.\d{1,3}){3}(:\d+)?/api/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean11.js
+
+[Map Local]
+^https?://[^/]+/api/cappuccino/splash data-type=text data="{}" status-code=200
+^https?://[^/]+/api/engels/integration/render/popup data-type=text data="{}" status-code=200
+^https?://[^/]+/api/aquarius/app/vlayer_tab_popup data-type=text data="{}" status-code=200
+
+[MITM]
+hostname = %APPEND% *.pinduoduo.com, *.yangkeduo.com, *.pinduoduo.net, *.yangkeduo.net, pinduoduo.com, yangkeduo.com, pinduoduo.net, yangkeduo.net
