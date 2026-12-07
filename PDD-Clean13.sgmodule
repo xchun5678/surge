@@ -1,0 +1,22 @@
+#!name=拼多多去广告（自制版）
+#!desc=十三版：全静默——用户要求不要弹窗，脚本不再发任何通知（标签报告、个人中心报告、诊断通知全关），清洗逻辑与十二版逐字相同（字符串深扫、认形状巡扫、已知接口定点清洗）；QUIC 拦截沿用十二版收窄范围（只拦 pinduoduo.com 与 yangkeduo.com）。只删广告字段，异常原样放行。
+#!category=广告
+#!tag=去广告,拼多多
+#!homepage=https://github.com/xchun5678/surge
+
+[Rule]
+AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,pinduoduo.com)),REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,yangkeduo.com)),REJECT
+DOMAIN-SUFFIX,promotion-2.pddpic.com,REJECT
+
+[Script]
+拼多多去广告 = type=http-response,pattern=^https?://[^/]*((pinduoduo|yangkeduo)\.(com|net))/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean13.js
+拼多多去广告-IP = type=http-response,pattern=^https?://\d{1,3}(\.\d{1,3}){3}(:\d+)?/api/,requires-body=true,max-size=10485760,script-path=https://raw.githubusercontent.com/xchun5678/surge/main/pdd-clean13.js
+
+[Map Local]
+^https?://[^/]+/api/cappuccino/splash data-type=text data="{}" status-code=200
+^https?://[^/]+/api/engels/integration/render/popup data-type=text data="{}" status-code=200
+^https?://[^/]+/api/aquarius/app/vlayer_tab_popup data-type=text data="{}" status-code=200
+
+[MITM]
+hostname = %APPEND% *.pinduoduo.com, *.yangkeduo.com, *.pinduoduo.net, *.yangkeduo.net, pinduoduo.com, yangkeduo.com, pinduoduo.net, yangkeduo.net
