@@ -1,0 +1,10 @@
+#!name=VPS 服务器监控
+#!desc=在 Surge 仪表盘显示 VPS 的 CPU、内存、磁盘、本月流量与运行时长。数据来自服务器上的 vps-stats 接口（token 校验），零第三方外发。参数：SERVER_URL 服务器接口地址，TOKEN 接口令牌，NAME 显示名称，LIMIT_GB 月流量限额（双向合计）。
+#!arguments=SERVER_URL:http://服务器IP:25775,TOKEN:填你的Token,NAME:DMIT-LAX,LIMIT_GB:1000
+#!arguments-desc=SERVER_URL 填 http://你的服务器IP:25775；TOKEN 填服务器接口令牌；LIMIT_GB 为双向合计月限额。
+
+[Panel]
+VPSMonitor = script-name=VPSMonitor, update-interval=900
+
+[Script]
+VPSMonitor = type=generic, timeout=15, script-path=https://raw.githubusercontent.com/xchun5678/surge/main/vps-panel1.js, argument=SERVER_URL={{{SERVER_URL}}}&TOKEN={{{TOKEN}}}&NAME={{{NAME}}}&LIMIT_GB={{{LIMIT_GB}}}
