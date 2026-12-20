@@ -1,0 +1,12 @@
+# NAME: HSBC
+# DESCRIPTION: 汇丰香港/恒生及登录配套分流规则集（直连，勿走美国节点触发风控）
+# hsbc.com.hk    汇丰香港本体（官网 / 网上银行 / 手机 App）
+# hangseng.com   恒生银行（汇丰控股子公司）
+# 其余为汇丰 App 登录配套：AWS WAF、设备指纹与安全检测，须与主站同出口
+DOMAIN-SUFFIX,hsbc.com.hk
+DOMAIN-SUFFIX,hangseng.com
+DOMAIN,hsbc.edge.sdk.awswaf.com
+DOMAIN-SUFFIX,vv1865.com
+DOMAIN-SUFFIX,zimperium.com
+DOMAIN-SUFFIX,online-metrix.net
+DOMAIN-SUFFIX,eum-appdynamics.com
